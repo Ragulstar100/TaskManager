@@ -1,78 +1,96 @@
-This is a Kotlin Multiplatform project targeting Android, iOS, Web, Desktop (JVM).
+# TaskMine Project
 
-* [/composeApp](./composeApp/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./composeApp/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./composeApp/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./composeApp/src/jvmMain/kotlin)
-    folder is the appropriate location.
+TaskMine is a multiplatform task management application built with Jetpack Compose. It provides a flexible and visually organized way to manage tasks.
 
-* [/iosApp](./iosApp/iosApp) contains iOS applications. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+## Current Features
 
-### Build and Run Android Application
+This project is currently in a prototyping phase. The following features have been implemented:
 
-To build and run the development version of the Android app, use the run configuration from the run widget
-in your IDE’s toolbar or build it directly from the terminal:
-- on macOS/Linux
-  ```shell
-  ./gradlew :composeApp:assembleDebug
-  ```
-- on Windows
-  ```shell
-  .\gradlew.bat :composeApp:assembleDebug
-  ```
+*   **Multiple Task Views:**
+    *   **Table View:** A simple, spreadsheet-like view of all tasks.
+    *   **Card View:** A grid-based layout displaying tasks as individual cards.
+    *   **Kanban View:** A board-style view to visualize task workflow, with columns for different statuses.
 
-### Build and Run Desktop (JVM) Application
+*   **Task Management:**
+    *   **Add Tasks:** Users can add new tasks with a name, description, place, and priority through a dialog form.
+    *   **Update Task Status:**
+        *   In the Table and Card views, users can cycle through statuses using an "Update" button.
+        *   In the Kanban view, users can change a task's status by dragging and dropping it into a different status column.
+    *   **Delete Tasks:** Tasks can be deleted from the Table and Card views.
 
-To build and run the development version of the desktop app, use the run configuration from the run widget
-in your IDE’s toolbar or run it directly from the terminal:
-- on macOS/Linux
-  ```shell
-  ./gradlew :composeApp:run
-  ```
-- on Windows
-  ```shell
-  .\gradlew.bat :composeApp:run
-  ```
+*   **Kanban View Enhancements:**
+    *   **Drag-and-Drop:** Implemented a full drag-and-drop system to change task statuses visually.
+    *   **Filtering:** Added Ant Design-style dropdowns to filter the Kanban board by both **Priority** and **Task Status**.
 
-### Build and Run Web Application
+*   **Custom UI Components:**
+    *   **Ant Design-Style Card:** Replaced the default Material Card with a custom `AntDesignCard` composable that mimics the look and feel of Ant Design.
+    *   **Priority Shadow:** The custom card displays a shadow color-coded to the task's priority (High, Medium, Normal, Low), providing a quick visual cue.
 
-To build and run the development version of the web app, use the run configuration from the run widget
-in your IDE's toolbar or run it directly from the terminal:
-- for the Wasm target (faster, modern browsers):
-  - on macOS/Linux
-    ```shell
-    ./gradlew :composeApp:wasmJsBrowserDevelopmentRun
-    ```
-  - on Windows
-    ```shell
-    .\gradlew.bat :composeApp:wasmJsBrowserDevelopmentRun
+## Model Schema
 
-  .\gradlew.bat :composeApp:wasmJsBrowserDevelopmentRun --continuous it used for continuous development
-    ```
-- for the JS target (slower, supports older browsers):
-  - on macOS/Linux
-    ```shell
-    ./gradlew :composeApp:jsBrowserDevelopmentRun
-    ```
-  - on Windows
-    ```shell
-    .\gradlew.bat :composeApp:jsBrowserDevelopmentRun
-    ```
+The application's data is structured using the following Kotlin data classes:
 
-### Build and Run iOS Application
+### `TaskInfo.kt`
 
-To build and run the development version of the iOS app, use the run configuration from the run widget
-in your IDE’s toolbar or open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+Defines the core task object.
 
----
+```kotlin
+package com.manway.taskmine.model
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html),
-[Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform/#compose-multiplatform),
-[Kotlin/Wasm](https://kotl.in/wasm/)…
+import kotlinx.serialization.Serializable
 
-We would appreciate your feedback on Compose/Web and Kotlin/Wasm in the public Slack channel [#compose-web](https://slack-chats.kotlinlang.org/c/compose-web).
-If you face any issues, please report them on [YouTrack](https://youtrack.jetbrains.com/newIssue?project=CMP).
+@Serializable
+data class TaskInfo(
+    val id: String,
+    val name: String,
+    val taskStatus: TaskStatus,
+    val description: String? = null,
+    val place: String? = null,
+    val dateRange: DateRange? = null,
+    val priority: Priority = Priority.Normal
+)
+```
+
+### `TaskStatus.kt`
+
+Represents the different statuses a task can have.
+
+```kotlin
+package com.manway.taskmine.model
+
+enum class TaskStatus {
+    PENDING,
+    IN_PROGRESS,
+    DONE
+}
+```
+
+### `Priority.kt`
+
+Represents the priority levels for a task, each with an associated color.
+
+```kotlin
+package com.manway.taskmine.model
+
+import androidx.compose.ui.graphics.Color
+
+enum class Priority(val color: Color) {
+    High(Color.Red),
+    Medium(Color.Green),
+    Normal(Color.Blue),
+    Low(Color.Gray)
+}
+```
+
+### `DateRange.kt`
+
+Represents a date range (currently included in `TaskInfo` but not yet used in the UI).
+
+```kotlin
+package com.manway.taskmine.model
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class DateRange(val from: Long, val to: Long)
+```
